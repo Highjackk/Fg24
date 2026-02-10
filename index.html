@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<title>RoV 5v5 Esports Random</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: 'Orbitron', sans-serif;
+    background: linear-gradient(180deg, #0a001a, #000);
+    color: #fff;
+}
+
+h1 {
+    text-align: center;
+    padding: 25px;
+    font-size: 2.6rem;
+    color: #00f7ff;
+    text-shadow: 0 0 25px #00f7ff;
+}
+
+.container {
+    max-width: 1300px;
+    margin: auto;
+    padding: 20px;
+}
+
+/* ===== INPUT PLAYER ===== */
+.player-inputs {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 18px;
+    margin-bottom: 35px;
+}
+
+.player-card {
+    background: linear-gradient(145deg, #1c0f3a, #090014);
+    border-radius: 18px;
+    padding: 15px;
+    box-shadow: 0 0 20px rgba(0,255,255,0.25);
+    text-align: center;
+}
+
+.player-card input[type="text"] {
+    width: 100%;
+    padding: 10px;
+    margin: 8px 0;
+    border-radius: 10px;
+    border: none;
+    outline: none;
+}
+
+.upload-btn {
+    display: inline-block;
+    padding: 10px 15px;
+    background: linear-gradient(90deg,#00f7ff,#8a2be2);
+    color: #000;
+    border-radius: 20px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    margin-top: 8px;
+}
+
+.player-card input[type="file"] {
+    display: none;
+}
+
+.preview {
+    width: 90px;
+    height: 90px;
+    margin: 10px auto;
+    border-radius: 50%;
+    background: #000;
+    border: 3px solid #00f7ff;
+    overflow: hidden;
+}
+
+.preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* ===== BUTTONS ===== */
+.buttons {
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+button {
+    padding: 16px 35px;
+    font-size: 1.1rem;
+    margin: 10px;
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    font-family: 'Orbitron', sans-serif;
+}
+
+.random-btn {
+    background: linear-gradient(90deg,#00f7ff,#8a2be2);
+    box-shadow: 0 0 25px #00f7ff;
+}
+
+.reset-btn {
+    background: #ff004c;
+    color: #fff;
+    box-shadow: 0 0 25px #ff004c;
+}
+
+/* ===== TEAMS ===== */
+.teams {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 30px;
+}
+
+.team {
+    background: rgba(255,255,255,0.05);
+    border-radius: 25px;
+    padding: 20px;
+    box-shadow: 0 0 30px rgba(0,255,255,0.2);
+}
+
+.team h2 {
+    text-align: center;
+    color: #ffd700;
+    margin-bottom: 20px;
+}
+
+.player-row {
+    display: flex;
+    align-items: center;
+    margin-bottom: 15px;
+    background: rgba(0,0,0,0.45);
+    border-radius: 15px;
+    padding: 12px;
+    animation: pop 0.4s ease;
+}
+
+@keyframes pop {
+    from { transform: scale(0.8); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
+
+.player-row img {
+    width: 55px;
+    height: 55px;
+    border-radius: 50%;
+    margin-right: 15px;
+    border: 2px solid #00f7ff;
+}
+
+.role {
+    margin-left: auto;
+    color: #00f7ff;
+    font-weight: bold;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🔥 RoV / AoV 5v5 ESPORTS RANDOM 🔥</h1>
+
+<div class="container">
+
+<div class="player-inputs" id="playerInputs"></div>
+
+<div class="buttons">
+    <button class="random-btn" onclick="randomTeams()">🎲 สุ่มทีม</button>
+    <button class="reset-btn" onclick="resetAll()">🔄 รีเซ็ต</button>
+</div>
+
+<div class="teams">
+    <div class="team">
+        <h2>TEAM A</h2>
+        <div id="teamA"></div>
+    </div>
+    <div class="team">
+        <h2>TEAM B</h2>
+        <div id="teamB"></div>
+    </div>
+</div>
+
+</div>
+
+<script>
+const roles = ["ซัพพอร์ต","แครี่","ป่า","เมจ","ออฟเลน"];
+const playerInputs = document.getElementById("playerInputs");
+
+for(let i=1;i<=10;i++){
+    playerInputs.innerHTML += `
+    <div class="player-card">
+        <b>ผู้เล่น ${i}</b>
+        <div class="preview"><img></div>
+        <input type="text" placeholder="ชื่อผู้เล่น">
+        <label class="upload-btn">
+            📷 เลือกรูป
+            <input type="file" accept="image/*" onchange="previewImage(this)">
+        </label>
+    </div>`;
+}
+
+function previewImage(input){
+    const img = input.closest(".player-card").querySelector("img");
+    const file = input.files[0];
+    if(file){
+        const reader = new FileReader();
+        reader.onload = e => img.src = e.target.result;
+        reader.readAsDataURL(file);
+    }
+}
+
+function randomTeams(){
+    const cards = document.querySelectorAll(".player-card");
+    let players = [];
+
+    cards.forEach(card=>{
+        const name = card.querySelector("input[type=text]").value;
+        const img = card.querySelector("img").src;
+        if(name){
+            players.push({name,img});
+        }
+    });
+
+    if(players.length !== 10){
+        alert("ต้องใส่ผู้เล่นให้ครบ 10 คน");
+        return;
+    }
+
+    players.sort(()=>Math.random()-0.5);
+    render("teamA", players.slice(0,5));
+    render("teamB", players.slice(5,10));
+}
+
+function render(id, team){
+    const div = document.getElementById(id);
+    div.innerHTML = "";
+    const r = [...roles].sort(()=>Math.random()-0.5);
+
+    team.forEach((p,i)=>{
+        div.innerHTML += `
+        <div class="player-row">
+            <img src="${p.img}">
+            <div>${p.name}</div>
+            <div class="role">${r[i]}</div>
+        </div>`;
+    });
+}
+
+function resetAll(){
+    document.querySelectorAll("input").forEach(i=>i.value="");
+    document.querySelectorAll(".preview img").forEach(i=>i.src="");
+    teamA.innerHTML = "";
+    teamB.innerHTML = "";
+}
+</script>
+
+</body>
+</html>
